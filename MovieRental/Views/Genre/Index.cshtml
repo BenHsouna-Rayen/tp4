@@ -1,0 +1,36 @@
+﻿@model List<MovieRental.ViewModels.GenreMovieCountVm>
+@{
+    ViewData["Title"] = "Genres";
+}
+
+<h2>Genres</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+<a asp-action="Create" class="btn btn-success mb-3">Nouveau Genre</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Genre</th>
+            <th>Nombre de films</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.GenreName</td>
+                <td>@g.MovieCount</td>
+                <td>
+                    <form asp-action="Delete" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@g.GenreId" />
+                        <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,75 @@
+﻿@model List<MovieRental.Models.Movie>
+@{
+    ViewData["Title"] = "Catalogue des Films";
+}
+
+<h2>Catalogue des Films</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="keyword" value="@ViewBag.Keyword" class="form-control" placeholder="Rechercher un film..." />
+    </div>
+    <div class="col-md-3">
+        <select name="genreId" asp-items="ViewBag.Genres" class="form-select">
+            <option value="">-- Tous les genres --</option>
+        </select>
+    </div>
+    <div class="col-md-2 form-check d-flex align-items-center">
+        <input type="checkbox" name="onlyAvailable" value="true" class="form-check-input me-2" @(ViewBag.OnlyAvailable == true ? "checked" : "") />
+        <label class="form-check-label">Disponibles</label>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-success ms-2">Ajouter</a>
+        }
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@(ViewBag.CurrentSort == "name_desc" ? "" : "name_desc")" asp-route-genreId="@ViewBag.GenreId">Titre</a>
+            </th>
+            <th>
+                <a asp-action="Index" asp-route-sortOrder="@(ViewBag.CurrentSort == "genre" ? "genre_desc" : "genre")" asp-route-genreId="@ViewBag.GenreId">Genre</a>
+            </th>
+            <th>Disponibilité</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Genre?.Name</td>
+                <td>@(item.IsAvailable ? "Disponible" : "Loué")</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Détails</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-genreId="@ViewBag.GenreId" asp-route-sortOrder="@ViewBag.CurrentSort">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

@@ -1,0 +1,13 @@
+﻿@model MovieRental.ViewModels.RentalHistoryItemVm
+@{
+    ViewData["Title"] = "Détail de la location";
+}
+
+<h2>Détail de la location</h2>
+<dl class="row">
+    <dt class="col-sm-3">Film</dt>
+    <dd class="col-sm-9">@Model.MovieTitle</dd>
+    <dt class="col-sm-3">Date de location</dt>
+    <dd class="col-sm-9">@Model.RentedAt.ToString("g")</dd>
+</dl>
+<a asp-action="MesLocations" class="btn btn-secondary">Retour</a>

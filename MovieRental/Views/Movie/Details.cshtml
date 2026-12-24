@@ -1,0 +1,68 @@
+﻿@model MovieRental.Models.Movie
+@{
+    ViewData["Title"] = Model.Name;
+    var reviews = ViewBag.Reviews as List<MovieRental.Models.Review> ?? new List<MovieRental.Models.Review>();
+}
+
+<h2>@Model.Name</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<dl class="row">
+    <dt class="col-sm-2">Genre</dt>
+    <dd class="col-sm-10">@Model.Genre?.Name</dd>
+    <dt class="col-sm-2">Statut</dt>
+    <dd class="col-sm-10">@(Model.IsAvailable ? "Disponible" : "Loué")</dd>
+</dl>
+
+@if (User.Identity?.IsAuthenticated == true && Model.IsAvailable)
+{
+    <form asp-controller="Rental" asp-action="Rent" method="post" class="mb-4">
+        <input type="hidden" name="movieId" value="@Model.Id" />
+        <button type="submit" class="btn btn-primary">Louer ce film</button>
+    </form>
+}
+
+<hr />
+<h4>Avis (MongoDB)</h4>
+@if (reviews.Any())
+{
+    <ul class="list-group mb-3">
+        @foreach (var r in reviews)
+        {
+            <li class="list-group-item">
+                <strong>@r.Rating / 5</strong> — @r.Comment
+                <small class="text-muted float-end">@r.CreatedAt.ToString("g")</small>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p class="text-muted">Aucun avis pour le moment.</p>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form asp-action="AddReview" method="post" class="card card-body">
+        <input type="hidden" name="movieId" value="@Model.Id" />
+        <div class="mb-2">
+            <label>Note (1 à 5)</label>
+            <input type="number" name="rating" min="1" max="5" value="5" class="form-control" required />
+        </div>
+        <div class="mb-2">
+            <label>Commentaire</label>
+            <textarea name="comment" class="form-control" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary">Publier l'avis</button>
+    </form>
+}
+
+<a asp-action="Index" class="btn btn-link mt-3">Retour à la liste</a>

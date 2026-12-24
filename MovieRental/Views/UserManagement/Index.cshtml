@@ -1,0 +1,36 @@
+﻿@model List<MovieRental.Models.ApplicationUser>
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+    var rolesMap = ViewBag.RolesMap as Dictionary<string, IList<string>> ?? new();
+}
+
+<h2>Gestion des Utilisateurs</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Ville</th>
+            <th>Rôles</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            var roles = rolesMap.TryGetValue(u.Id, out var r) ? r : new List<string>();
+            <tr>
+                <td>@u.Email</td>
+                <td>@u.City</td>
+                <td>@string.Join(", ", roles)</td>
+                <td>
+                    <form asp-action="ToggleAdmin" method="post">
+                        <input type="hidden" name="userId" value="@u.Id" />
+                        <button type="submit" class="btn btn-sm btn-warning">
+                            @(roles.Contains("Admin") ? "Retirer Admin" : "Promouvoir Admin")
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

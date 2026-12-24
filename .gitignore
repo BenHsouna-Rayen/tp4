@@ -1,0 +1,23 @@
+# Compilation
+bin/
+obj/
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.user
+
+# Bases SQLite locales
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Secrets et journaux
+.env
+*.log
+
+# Système
+.DS_Store
+Thumbs.db
